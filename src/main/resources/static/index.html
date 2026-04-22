@@ -107,6 +107,40 @@
         .error { background: #fff0ef; color: #9f2d23; border: 1px solid #f0c2bc; }
         .loading { color: var(--primary); font-weight: 700; }
         .meta-list { display: grid; gap: 10px; }
+        .chat-layout {
+            display: grid;
+            grid-template-rows: minmax(260px, 1fr) auto;
+            gap: 12px;
+        }
+        .chat-box {
+            min-height: 260px;
+            max-height: 420px;
+            overflow-y: auto;
+            border: 1px solid #e3ebf7;
+            border-radius: 16px;
+            background: #f8fbff;
+            padding: 14px;
+        }
+        .chat-msg {
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            line-height: 1.7;
+        }
+        .chat-msg.user {
+            background: #e8f0ff;
+            margin-left: 28px;
+        }
+        .chat-msg.assistant {
+            background: #ffffff;
+            border: 1px solid #e3ebf7;
+            margin-right: 28px;
+        }
+        .chat-msg small {
+            display: block;
+            color: var(--subtle);
+            margin-bottom: 6px;
+        }
         @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -219,6 +253,22 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="result-section">
+                        <h3>继续问诊</h3>
+                        <div class="chat-layout">
+                            <div id="chat-box" class="chat-box">
+                                <div class="empty">完成一次评估后，你可以继续提问，例如“我现在最需要注意什么？”、“为什么判断我是中风险？”</div>
+                            </div>
+                            <div class="grid">
+                                <textarea id="chat-input" placeholder="请输入追问内容，例如：我现在最需要注意什么？"></textarea>
+                                <div class="actions">
+                                    <button type="button" class="primary-btn" id="chat-submit">发送追问</button>
+                                </div>
+                                <div id="chat-message"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -232,6 +282,11 @@
     const clearButton = document.getElementById('clear-form');
     const resultEmpty = document.getElementById('result-empty');
     const resultContent = document.getElementById('result-content');
+    const chatBox = document.getElementById('chat-box');
+    const chatInput = document.getElementById('chat-input');
+    const chatSubmit = document.getElementById('chat-submit');
+    const chatMessage = document.getElementById('chat-message');
+    let activeCaseId = null;
 
     fillExampleButton.addEventListener('click', () => {
         document.getElementById('ctSummary').value = '双肺可见磨玻璃影并伴随局部实变';
@@ -243,6 +298,9 @@
     clearButton.addEventListener('click', () => {
         form.reset();
         formMessage.innerHTML = '';
+        activeCaseId = null;
+        chatBox.innerHTML = '<div class="empty">完成一次评估后，你可以继续提问，例如“我现在最需要注意什么？”、“为什么判断我是中风险？”</div>';
+        chatMessage.innerHTML = '';
     });
 
     form.addEventListener('submit', async (event) => {
@@ -275,9 +333,44 @@
         }
     });
 
+    chatSubmit.addEventListener('click', async () => {
+        if (!activeCaseId) {
+            chatMessage.innerHTML = '<div class="warning">请先完成一次病例评估，再进行问诊对话。</div>';
+            return;
+        }
+
+        const message = chatInput.value.trim();
+        if (!message) {
+            chatMessage.innerHTML = '<div class="warning">请输入想追问的问题。</div>';
+            return;
+        }
+
+        appendChatMessage('user', '你', message);
+        chatInput.value = '';
+        chatMessage.innerHTML = '<div class="loading">正在生成回复...</div>';
+
+        try {
+            const response = await fetch('/api/v1/cases/' + encodeURIComponent(activeCaseId) + '/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || '追问失败');
+            }
+            const data = await response.json();
+            appendChatMessage('assistant', data.source || 'assistant', data.answer || '');
+            chatMessage.innerHTML = '';
+        } catch (error) {
+            chatMessage.innerHTML = '<div class="error">追问失败：' + escapeHtml(error.message) + '</div>';
+        }
+    });
+
     function renderResult(data) {
         resultEmpty.style.display = 'none';
         resultContent.style.display = 'block';
+        activeCaseId = data.caseId;
 
         const riskClass = String(data.riskLevel || '').toLowerCase();
         document.getElementById('risk-tag').innerHTML =
@@ -314,6 +407,18 @@
                 data.missingModalities.map(escapeHtml).join('、') +
                 '。当前结果仅供辅助参考。</div>';
         }
+
+        chatBox.innerHTML = '';
+        appendChatMessage('assistant', 'system', '病例评估已完成。你可以继续追问病情原因、注意事项或为什么得到当前风险等级。');
+        chatMessage.innerHTML = '';
+    }
+
+    function appendChatMessage(role, label, content) {
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + role;
+        div.innerHTML = '<small>' + escapeHtml(label) + '</small><div>' + escapeHtml(content).replace(/\n/g, '<br>') + '</div>';
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     function mapRiskLabel(riskLevel) {
