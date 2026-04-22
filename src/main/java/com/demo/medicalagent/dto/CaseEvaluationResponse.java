@@ -14,8 +14,13 @@ public class CaseEvaluationResponse {
     Double multimodalScore;
     double loraScore;
     double finalScore;
+    String scoringStrategy;
+    String privacySource;
+    String loraSource;
+    String multimodalSource;
     RiskLevel riskLevel;
     boolean humanReviewRequired;
     String summary;
     List<String> advice;
+    List<String> warnings;
 }

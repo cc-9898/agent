@@ -36,13 +36,17 @@ public class ReviewAgent {
             case MEDIUM -> {
                 context.setSummary("当前结果为中风险，建议结合医生阅片和感染指标进一步确认。");
                 advice.add("建议尽快完善检查，并结合医生进行进一步评估。");
-                advice.add("后续版本会在中风险场景接入 RAG 二次审查与知识增强。");
+                advice.add("下一阶段会在中风险场景接入 Agentic RAG 二次审查与知识增强。");
             }
             case HIGH -> {
                 context.setSummary("当前结果提示高风险，需要尽快联系医生或前往医院进一步检查处理。");
                 advice.add("请尽快线下就医，由专业医生结合 CT、检验指标和临床表现综合判断。");
-                advice.add("高风险结果应触发人工介入，本系统后续版本将接入邮件预警和记录归档。");
+                advice.add("高风险结果应触发人工介入，本系统后续版本将接入 MCP 邮件预警和记录归档。");
             }
+        }
+
+        if (context.getWarnings() != null && !context.getWarnings().isEmpty()) {
+            advice.addAll(context.getWarnings());
         }
 
         context.setAdvice(advice);

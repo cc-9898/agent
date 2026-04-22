@@ -12,10 +12,15 @@ public class TaskContext {
     private boolean modalityComplete;
     private List<String> missingModalities = new ArrayList<>();
     private Double multimodalScore;
+    private String multimodalSource;
     private double loraScore;
+    private String loraSource;
     private double finalScore;
+    private String scoringStrategy;
+    private String privacySource;
     private RiskLevel riskLevel;
     private boolean humanReviewRequired;
     private String summary;
     private List<String> advice = new ArrayList<>();
+    private List<String> warnings = new ArrayList<>();
 }

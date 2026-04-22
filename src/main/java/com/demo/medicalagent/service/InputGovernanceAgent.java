@@ -1,26 +1,30 @@
 package com.demo.medicalagent.service;
 
 import com.demo.medicalagent.dto.CaseEvaluationRequest;
+import com.demo.medicalagent.dto.PrivacySanitizationResult;
 import com.demo.medicalagent.model.TaskContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 @Component
+@RequiredArgsConstructor
 public class InputGovernanceAgent {
+
+    private final PrivacyProtectionService privacyProtectionService;
 
     public TaskContext prepare(CaseEvaluationRequest request) {
         TaskContext context = new TaskContext();
         context.setCaseId(UUID.randomUUID().toString());
 
-        CaseEvaluationRequest sanitizedRequest = new CaseEvaluationRequest();
-        sanitizedRequest.setCtSummary(sanitize(request.getCtSummary()));
-        sanitizedRequest.setAdmissionRecord(sanitize(request.getAdmissionRecord()));
-        sanitizedRequest.setCourseRecord(sanitize(request.getCourseRecord()));
-        sanitizedRequest.setCheckIndicators(sanitize(request.getCheckIndicators()));
+        PrivacySanitizationResult sanitizationResult = privacyProtectionService.sanitize(request);
+        CaseEvaluationRequest sanitizedRequest = sanitizationResult.getSanitizedRequest();
         context.setSanitizedRequest(sanitizedRequest);
+        context.setPrivacySource(sanitizationResult.getSource());
+        context.getWarnings().addAll(sanitizationResult.getWarnings());
 
         List<String> missingModalities = new ArrayList<>();
         if (!StringUtils.hasText(sanitizedRequest.getCtSummary())) {
@@ -39,12 +43,5 @@ public class InputGovernanceAgent {
         context.setMissingModalities(missingModalities);
         context.setModalityComplete(missingModalities.isEmpty());
         return context;
-    }
-
-    private String sanitize(String value) {
-        if (!StringUtils.hasText(value)) {
-            return null;
-        }
-        return value.replaceAll("\\s+", " ").trim();
     }
 }

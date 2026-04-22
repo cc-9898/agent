@@ -35,7 +35,9 @@ class CaseEvaluationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.modalityComplete").value(true))
                 .andExpect(jsonPath("$.riskLevel").value("HIGH"))
-                .andExpect(jsonPath("$.humanReviewRequired").value(true));
+                .andExpect(jsonPath("$.humanReviewRequired").value(true))
+                .andExpect(jsonPath("$.scoringStrategy").value("multimodal+llm"))
+                .andExpect(jsonPath("$.privacySource").value("local-regex"));
     }
 
     @Test
@@ -53,6 +55,7 @@ class CaseEvaluationControllerTest {
                         .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.modalityComplete").value(false))
-                .andExpect(jsonPath("$.missingModalities[0]").value("ctSummary"));
+                .andExpect(jsonPath("$.missingModalities[0]").value("ctSummary"))
+                .andExpect(jsonPath("$.scoringStrategy").value("llm-only"));
     }
 }

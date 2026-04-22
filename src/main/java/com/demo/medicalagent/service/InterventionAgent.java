@@ -15,10 +15,15 @@ public class InterventionAgent {
                 .multimodalScore(context.getMultimodalScore())
                 .loraScore(context.getLoraScore())
                 .finalScore(context.getFinalScore())
+                .scoringStrategy(context.getScoringStrategy())
+                .privacySource(context.getPrivacySource())
+                .loraSource(context.getLoraSource())
+                .multimodalSource(context.getMultimodalSource())
                 .riskLevel(context.getRiskLevel())
                 .humanReviewRequired(context.isHumanReviewRequired())
                 .summary(context.getSummary())
                 .advice(context.getAdvice())
+                .warnings(context.getWarnings())
                 .build();
     }
 }
