@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Agent V0</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: #ffffff;
+            --line: #d7dfeb;
+            --text: #1f2937;
+            --subtle: #5f6f85;
+            --primary: #1f6feb;
+            --primary-soft: #e8f0ff;
+            --high: #c0392b;
+            --medium: #d68910;
+            --low: #1e8449;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, #ddeaff 0, transparent 30%),
+                linear-gradient(180deg, #f9fbff 0%, #eef3f9 100%);
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        .hero {
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 32px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--subtle);
+            max-width: 760px;
+            line-height: 1.6;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(27, 44, 76, 0.08);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px 24px 0;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .panel-header p {
+            margin: 8px 0 0;
+            color: var(--subtle);
+            line-height: 1.6;
+        }
+
+        .panel-body {
+            padding: 20px 24px 24px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            resize: vertical;
+            font: inherit;
+            line-height: 1.5;
+            background: #fbfdff;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.12);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .secondary-btn {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .tag.low {
+            background: rgba(30, 132, 73, 0.12);
+            color: var(--low);
+        }
+
+        .tag.medium {
+            background: rgba(214, 137, 16, 0.12);
+            color: var(--medium);
+        }
+
+        .tag.high {
+            background: rgba(192, 57, 43, 0.12);
+            color: var(--high);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .metric {
+            padding: 14px;
+            border-radius: 16px;
+            background: #f7faff;
+            border: 1px solid #e3ebf7;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--subtle);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .metric strong {
+            font-size: 24px;
+        }
+
+        .result-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .result-section h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .result-section p,
+        .result-section li {
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .empty {
+            color: var(--subtle);
+            line-height: 1.7;
+            padding: 10px 0 4px;
+        }
+
+        .warning {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #fff8e8;
+            color: #7c5a07;
+            border: 1px solid #f3deaa;
+        }
+
+        .error {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #fff0ef;
+            color: #9f2d23;
+            border: 1px solid #f0c2bc;
+        }
+
+        .loading {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <section class="hero">
+        <h1>多 Agent 肺炎风险评估 Demo</h1>
+        <p>这是 V0 前后端联调页面。当前版本实现了输入治理、模态完整性检查、简化打分、风险分层和建议输出，后续会逐步接入真实多模态模型、LoRA 模型、RAG 和 MCP 预警流程。</p>
+    </section>
+
+    <div class="layout">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>病例输入</h2>
+                <p>CT 可先填写文字摘要；入院记录、病程记录和检查指标为必填。你也可以点击示例快速填充一组测试数据。</p>
+            </div>
+            <div class="panel-body">
+                <form id="evaluation-form" class="grid">
+                    <div>
+                        <label for="ctSummary">CT 摘要</label>
+                        <textarea id="ctSummary" name="ctSummary" placeholder="例如：双肺可见磨玻璃影并伴随局部实变"></textarea>
+                    </div>
+                    <div>
+                        <label for="admissionRecord">入院记录</label>
+                        <textarea id="admissionRecord" name="admissionRecord" required placeholder="例如：患者发热、咳嗽并有呼吸困难"></textarea>
+                    </div>
+                    <div>
+                        <label for="courseRecord">病程记录</label>
+                        <textarea id="courseRecord" name="courseRecord" required placeholder="例如：病程中高热持续，血氧下降"></textarea>
+                    </div>
+                    <div>
+                        <label for="checkIndicators">检查指标</label>
+                        <textarea id="checkIndicators" name="checkIndicators" required placeholder="例如：白细胞升高，C反应蛋白升高"></textarea>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="primary-btn">提交评估</button>
+                        <button type="button" class="secondary-btn" id="fill-example">填充示例</button>
+                        <button type="button" class="secondary-btn" id="clear-form">清空</button>
+                    </div>
+                    <div id="form-message"></div>
+                </form>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>评估结果</h2>
+                <p>右侧展示的是 V0 版本的最小结果页，方便你先把主链路看通，再逐步接入真实模型和业务动作。</p>
+            </div>
+            <div class="panel-body">
+                <div id="result-empty" class="empty">
+                    还没有评估结果。提交左侧病例信息后，这里会展示风险等级、分数、是否需要人工介入和注意事项。
+                </div>
+                <div id="result-content" style="display: none;">
+                    <div id="risk-tag"></div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <span>最终评分</span>
+                            <strong id="final-score">-</strong>
+                        </div>
+                        <div class="metric">
+                            <span>LoRA 评分</span>
+                            <strong id="lora-score">-</strong>
+                        </div>
+                        <div class="metric">
+                            <span>多模态评分</span>
+                            <strong id="multimodal-score">-</strong>
+                        </div>
+                        <div class="metric">
+                            <span>人工复核</span>
+                            <strong id="human-review">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>摘要</h3>
+                        <p id="summary"></p>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>注意事项</h3>
+                        <ul id="advice-list"></ul>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>模态完整性</h3>
+                        <p id="modality-status"></p>
+                        <div id="missing-warning"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('evaluation-form');
+    const formMessage = document.getElementById('form-message');
+    const fillExampleButton = document.getElementById('fill-example');
+    const clearButton = document.getElementById('clear-form');
+    const resultEmpty = document.getElementById('result-empty');
+    const resultContent = document.getElementById('result-content');
+
+    fillExampleButton.addEventListener('click', () => {
+        document.getElementById('ctSummary').value = '双肺可见磨玻璃影并伴随局部实变';
+        document.getElementById('admissionRecord').value = '患者发热、咳嗽并有呼吸困难';
+        document.getElementById('courseRecord').value = '病程中高热持续，血氧下降';
+        document.getElementById('checkIndicators').value = '白细胞升高，C反应蛋白升高';
+    });
+
+    clearButton.addEventListener('click', () => {
+        form.reset();
+        formMessage.innerHTML = '';
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formMessage.innerHTML = '<div class="loading">正在评估，请稍候...</div>';
+
+        const payload = {
+            ctSummary: document.getElementById('ctSummary').value.trim(),
+            admissionRecord: document.getElementById('admissionRecord').value.trim(),
+            courseRecord: document.getElementById('courseRecord').value.trim(),
+            checkIndicators: document.getElementById('checkIndicators').value.trim()
+        };
+
+        try {
+            const response = await fetch('/api/v1/cases/evaluate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || '请求失败');
+            }
+
+            const data = await response.json();
+            renderResult(data);
+            formMessage.innerHTML = '';
+        } catch (error) {
+            formMessage.innerHTML = '<div class="error">提交失败：' + escapeHtml(error.message) + '</div>';
+        }
+    });
+
+    function renderResult(data) {
+        resultEmpty.style.display = 'none';
+        resultContent.style.display = 'block';
+
+        const riskTag = document.getElementById('risk-tag');
+        const riskClass = String(data.riskLevel || '').toLowerCase();
+        riskTag.innerHTML = '<span class="tag ' + riskClass + '">' + mapRiskLabel(data.riskLevel) + '</span>';
+
+        document.getElementById('final-score').textContent = formatScore(data.finalScore);
+        document.getElementById('lora-score').textContent = formatNullableScore(data.loraScore);
+        document.getElementById('multimodal-score').textContent = formatNullableScore(data.multimodalScore);
+        document.getElementById('human-review').textContent = data.humanReviewRequired ? '需要' : '无需';
+        document.getElementById('summary').textContent = data.summary || '-';
+
+        const adviceList = document.getElementById('advice-list');
+        adviceList.innerHTML = '';
+        (data.advice || []).forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            adviceList.appendChild(li);
+        });
+
+        document.getElementById('modality-status').textContent = data.modalityComplete
+            ? '当前输入模态完整，已走多模态融合评分。'
+            : '当前输入模态不完整，仅使用文本侧兜底评分。';
+
+        const missingWarning = document.getElementById('missing-warning');
+        if (data.modalityComplete || !data.missingModalities || data.missingModalities.length === 0) {
+            missingWarning.innerHTML = '';
+        } else {
+            missingWarning.innerHTML =
+                '<div class="warning">缺失模态：' +
+                data.missingModalities.map(escapeHtml).join('、') +
+                '。当前结果仅供辅助参考。</div>';
+        }
+    }
+
+    function mapRiskLabel(riskLevel) {
+        if (riskLevel === 'HIGH') return '高风险';
+        if (riskLevel === 'MEDIUM') return '中风险';
+        return '低风险';
+    }
+
+    function formatScore(value) {
+        if (value === null || value === undefined) return '-';
+        return (Number(value) * 100).toFixed(0) + ' / 100';
+    }
+
+    function formatNullableScore(value) {
+        if (value === null || value === undefined) return '-';
+        return Number(value).toFixed(2);
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+</script>
+</body>
+</html>
